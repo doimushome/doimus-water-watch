@@ -1,0 +1,69 @@
+{
+  "schema": {
+    "type": "object",
+    "properties": {
+      "auto_shutoff": {
+        "type": "boolean",
+        "title": "Close the water valve on a confirmed leak",
+        "default": true,
+        "description": "After a leak stays active for the confirmation time, close the valves selected below."
+      },
+      "valves": {
+        "type": "array",
+        "title": "Water shut-off valves",
+        "items": { "type": "string", "title": "Device ID" },
+        "description": "Valves Water Watch may close on a confirmed leak. Tap Scan to pick your main water valve. Leave empty for alerts only.",
+        "discover": {
+          "action": "discover",
+          "params": { "kind": "valve" },
+          "labelKey": "label",
+          "valueKey": "value",
+          "hint": "Tap Scan to pick your water valve"
+        }
+      },
+      "confirm_seconds": {
+        "type": "integer",
+        "title": "Leak confirmation time (seconds)",
+        "default": 30,
+        "minimum": 0,
+        "maximum": 600,
+        "advanced": true,
+        "description": "A leak must stay active this long before the valve is closed, so a splash does not shut off the house."
+      },
+      "freeze_outdoor_c": {
+        "type": "number",
+        "title": "Outdoor pipe-freeze alert at or below (°C)",
+        "default": 2,
+        "minimum": -20,
+        "maximum": 20,
+        "description": "Warn when the current or forecast outside temperature reaches this value."
+      },
+      "indoor_frost_c": {
+        "type": "number",
+        "title": "Indoor frost alert at or below (°C)",
+        "default": 5,
+        "minimum": -10,
+        "maximum": 20,
+        "advanced": true,
+        "description": "Warn when a room temperature sensor reads this cold — the heating may have failed."
+      },
+      "override_minutes": {
+        "type": "integer",
+        "title": "Respect hand changes for (minutes)",
+        "default": 30,
+        "minimum": 0,
+        "maximum": 480,
+        "advanced": true
+      },
+      "interval_seconds": {
+        "type": "integer",
+        "title": "Check interval (seconds)",
+        "default": 60,
+        "minimum": 15,
+        "maximum": 3600,
+        "advanced": true
+      }
+    },
+    "required": []
+  }
+}

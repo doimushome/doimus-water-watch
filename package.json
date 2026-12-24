@@ -1,0 +1,25 @@
+{
+  "name": "doimus-water-watch",
+  "version": "0.1.1",
+  "description": "Local water-leak and freeze intelligence: confirms leaks, closes a water valve and warns on pipe freeze risk",
+  "license": "MIT",
+  "main": "index.js",
+  "doimus": {
+    "type": "native",
+    "permissions": [
+      "devices:read",
+      "devices:write",
+      "devices:virtual"
+    ],
+    "test_action": "testConfig"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/doimushome/doimus-water-watch.git"
+  },
+  "bugs": "https://github.com/doimushome/doimus-water-watch/issues",
+  "homepage": "https://github.com/doimushome/doimus-water-watch#readme"
+}
