@@ -278,7 +278,6 @@ function evaluate(current) {
     valves_closed: closedValves.length,
     freeze_risk: freezeRisk,
     outside_temp: outside === null ? "" : round1(outside),
-    sensor_count: leakSensors.length,
     details,
   };
   current.api.updateDeviceState(STATUS_ID, patch);
@@ -315,7 +314,6 @@ function initialState() {
     valves_closed: 0,
     freeze_risk: "",
     outside_temp: "",
-    sensor_count: 0,
     details: "No leak sensors or weather readings yet.",
   };
 }
