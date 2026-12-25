@@ -33,7 +33,6 @@ function harness(config, devices = []) {
     registered: [],
     updates: [],
     commands: [],
-    disposed: 0,
     logs: [],
     subscribed: 0,
     handlers: { snapshot: null, event: null, command: null, action: null },
@@ -41,10 +40,7 @@ function harness(config, devices = []) {
   const slot = (name) => (fn) => {
     h.handlers[name] = fn;
     return () => {
-      if (h.handlers[name] === fn) {
-        h.handlers[name] = null;
-        h.disposed++;
-      }
+      if (h.handlers[name] === fn) h.handlers[name] = null;
     };
   };
   h.api = {
@@ -67,7 +63,6 @@ function harness(config, devices = []) {
   h.action = (...args) => h.handlers.action && h.handlers.action(...args);
   h.status = () => h.updates.filter((u) => u.id === STATUS_ID).pop().state;
   h.card = () => h.registered.filter((d) => d.id === STATUS_ID).pop();
-  h.subtitle = () => h.card().metadata.subtitle;
   return h;
 }
 

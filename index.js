@@ -426,8 +426,7 @@ function start(config, api) {
 function setConfig(config) {
   const api = state && state.api;
   if (!api) return;
-  stop();
-  start(config, api);
+  start(config, api); // start() stops the previous run first
 }
 
 function stop() {
@@ -437,7 +436,7 @@ function stop() {
   if (current.timer) clearInterval(current.timer);
   current.timer = null;
   while (current.disposers.length) current.disposers.pop()();
-  if (state === current) state = null;
+  state = null;
 }
 
 function __tick() {
