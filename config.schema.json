@@ -55,6 +55,12 @@
         "maximum": 480,
         "advanced": true
       },
+      "notify": {
+        "type": "boolean",
+        "title": "Send notifications",
+        "default": true,
+        "description": "Send a push notification when the water valve is closed on a leak."
+      },
       "interval_seconds": {
         "type": "integer",
         "title": "Check interval (seconds)",

@@ -26,8 +26,8 @@ cloud of its own.
 
 ## Setup
 
-1. Install the plugin with `devices:read`, `devices:write` and
-   `devices:virtual`.
+1. Install the plugin with `devices:read`, `devices:write`, `devices:virtual`
+   and `notifications`.
 2. Open **Configure → Water shut-off valves** and tap **Scan** to pick your main
    water valve (Ring, Tuya and other `valve` devices that declare `on`).
 3. Enable the hub's **Weather** service for outdoor freeze warnings.
@@ -42,6 +42,7 @@ cloud of its own.
 | Leak confirmation time | 30 s | How long a leak must stay active. |
 | Outdoor pipe-freeze alert | 2 °C | Current or forecast outside threshold. |
 | Indoor frost alert | 5 °C | Room sensor threshold (heating failure). |
+| Send notifications | on | Push when the water valve is closed on a leak. |
 | Respect hand changes | 30 min | Pause after a manual valve change. |
 | Check interval | 60 s | Evaluation cadence. |
 
@@ -50,8 +51,8 @@ cloud of its own.
 - Leak sensors are detected from the `leak` state key or capability; smoke,
   gas and humidity sensors are not live-leak detectors.
 - The valve is never reopened automatically, even after the leak clears.
-- The card does not send push notifications by itself; use its `alert` state in
-  an automation to trigger a push.
+- The card pushes when it closes the valve (**Send notifications**, on by
+  default); for other alerts use its `alert` state in an automation.
 - Freeze alerts use `weather-core` / `weather-core-forecast-1`; without the
   Weather service only indoor frost sensors are checked.
 

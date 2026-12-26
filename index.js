@@ -41,6 +41,12 @@ function log(level, message) {
   }
 }
 
+function notify(current, body) {
+  if (!current || !current.cfg.notify) return;
+  if (typeof current.api.notify !== "function") return;
+  current.api.notify("Water Watch", body, { deviceId: STATUS_ID });
+}
+
 function dataFile() {
   const dir = process.env.DOIMUS_DATA || path.join(process.env.HOME || ".", ".doimus");
   return path.join(dir, DATA_FILE);
@@ -97,6 +103,7 @@ function readConfig(raw) {
     freezeC: clamp(num(cfg.freeze_outdoor_c, 2), -20, 20),
     indoorFrostC: clamp(num(cfg.indoor_frost_c, 5), -10, 20),
     overrideMs: clamp(num(cfg.override_minutes, 30), 0, 480) * 60000,
+    notify: cfg.notify !== false,
     intervalMs: clamp(num(cfg.interval_seconds, 60), 15, 3600) * 1000,
   };
 }
@@ -190,6 +197,7 @@ function evaluate(current) {
       log("warn", `${labelFor(valve)}: closed on a confirmed leak from ${confirmed.map(labelFor).join(", ")}`);
     }
     if (names.length) closedNow = `Leak detected — closed ${names.join(", ")}`;
+    if (closedNow) notify(current, closedNow);
   }
 
   const weather = current.mirror.get(WEATHER_ID);
