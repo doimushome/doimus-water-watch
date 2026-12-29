@@ -34,6 +34,7 @@ function harness(config, devices = []) {
     updates: [],
     commands: [],
     logs: [],
+    notifications: [],
     subscribed: 0,
     handlers: { snapshot: null, event: null, command: null, action: null },
   };
@@ -57,6 +58,7 @@ function harness(config, devices = []) {
     onAction: slot("action"),
     getConfig: () => config,
     log: (level, message) => h.logs.push({ level, message }),
+    notify: (title, body, data) => h.notifications.push({ title, body, data }),
   };
   h.emit = (ev) => h.handlers.event && h.handlers.event(ev);
   h.command = (...args) => h.handlers.command && h.handlers.command(...args);
@@ -180,14 +182,30 @@ describe("leak response", () => {
     const h = boot(BASE, [leak(true), valve(true)]);
     plugin.__setNow(() => (T0 + 31) * 1000);
     plugin.__tick();
+    plugin.__setNow(() => (T0 + 31 + 20) * 1000); // past the command grace window
     h.emit({ deviceId: "valve-1", state: { on: true } });
     plugin.__tick();
     assert.equal(h.commands.length, 1);
     assert.match(h.status().details, /Kitchen leak: LEAK/);
-    plugin.__setNow(() => (T0 + 31 + 31 * 60) * 1000);
+    plugin.__setNow(() => (T0 + 31 + 20 + 31 * 60) * 1000);
     plugin.__tick();
     assert.equal(h.commands.length, 2);
     assert.strictEqual(h.commands[1].value, false);
+    plugin.stop();
+  });
+
+  test("a stale valve echo does not re-close, pause or re-notify", () => {
+    const h = boot(BASE, [leak(true), valve(true)]);
+    plugin.__setNow(() => (T0 + 31) * 1000);
+    plugin.__tick();
+    assert.equal(h.commands.length, 1);
+    assert.strictEqual(h.notifications.length, 1);
+    plugin.__setNow(() => (T0 + 31 + 5) * 1000);
+    h.emit({ deviceId: "valve-1", state: { on: true } });
+    plugin.__tick();
+    assert.equal(h.commands.length, 1);
+    assert.strictEqual(h.notifications.length, 1);
+    assert.match(h.status().details, /Kitchen leak: LEAK/);
     plugin.stop();
   });
 });

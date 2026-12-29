@@ -12,6 +12,9 @@ const STATUS_ID = "doimus-water-watch";
 const WEATHER_ID = "weather-core";
 const FORECAST_ID = "weather-core-forecast-1";
 const DATA_FILE = "doimus-water-watch.json";
+// A report that contradicts a command issued this recently is a stale
+// in-flight echo, not a hand switch: ignore it instead of pausing.
+const COMMAND_GRACE_MS = 15 * 1000;
 
 const STATUS_UI = {
   sections: [
@@ -189,11 +192,14 @@ function evaluate(current) {
         current.closedByUs.add(valve.id);
         continue;
       }
+      const issued = current.lastIssued.get(valve.id);
+      if (issued && issued.value === false && now >= issued.at &&
+          now - issued.at < COMMAND_GRACE_MS) continue;
       current.api.setDeviceValue(valve.id, "on", false);
       valve.state.on = false;
       current.lastIssued.set(valve.id, { value: false, at: now });
       current.closedByUs.add(valve.id);
-      names.push(labelFor(valve));
+      if (!issued || issued.value !== false) names.push(labelFor(valve));
       log("warn", `${labelFor(valve)}: closed on a confirmed leak from ${confirmed.map(labelFor).join(", ")}`);
     }
     if (names.length) closedNow = `Leak detected — closed ${names.join(", ")}`;
@@ -414,10 +420,16 @@ function start(config, api) {
         const issued = current.lastIssued.get(id);
         const now = Number(current.now());
         const echo = issued && issued.value === incoming;
+        const inFlight = issued && now >= issued.at && now - issued.at < COMMAND_GRACE_MS;
         if (prior !== undefined && incoming !== prior && !echo) {
-          current.overrides.set(id, now + current.cfg.overrideMs);
-          current.closedByUs.delete(id);
-          log("info", `${labelFor(entry)}: switched by hand — leaving it alone`);
+          if (inFlight) {
+            entry.state.on = previousOn;
+          } else {
+            current.overrides.set(id, now + current.cfg.overrideMs);
+            current.closedByUs.delete(id);
+            current.lastIssued.delete(id);
+            log("info", `${labelFor(entry)}: switched by hand — leaving it alone`);
+          }
         }
       }
       const relevant = id === WEATHER_ID || id === FORECAST_ID ||
