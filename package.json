@@ -1,6 +1,6 @@
 {
   "name": "doimus-water-watch",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Local water-leak and freeze intelligence: confirms leaks, closes a water valve and warns on pipe freeze risk",
   "license": "MIT",
   "main": "index.js",
